@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Appointments - Inam Schedule{% endblock %}
+
+{% block extra_css %}
+.header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.header-row h1 {
+    font-size: 1.45rem;
+    font-weight: 800;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+th {
+    text-align: left;
+    padding: 12px 14px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.action-forms {
+    display: flex;
+    gap: 8px;
+}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="header-row">
+        <h1>Manage Appointment Requests</h1>
+        <a href="/admin/" class="btn btn-outline btn-sm">Open Django Admin</a>
+    </div>
+
+    {% if appointments %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Date & Time</th>
+                    <th>Type & Fee</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td><strong>{{ appt.user.username }}</strong></td>
+                    <td>
+                        {{ appt.date|date:"M d, Y" }}<br>
+                        <small style="color: var(--muted);">{{ appt.start_time|time:"h:i A" }} - {{ appt.end_time|time:"h:i A" }}</small>
+                    </td>
+                    <td>
+                        {% if appt.is_paid %}
+                            <span class="badge badge-paid">Paid (Rs. {{ appt.fee_amount|floatformat:0 }})</span>
+                        {% else %}
+                            <span class="badge badge-free">Free</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ appt.reason }}</td>
+                    <td>
+                        {% if appt.status == 'Approved' %}
+                            <span class="badge badge-approved">Approved</span>
+                        {% elif appt.status == 'Rejected' %}
+                            <span class="badge badge-rejected">Rejected</span>
+                        {% else %}
+                            <span class="badge badge-pending">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="action-forms">
+                            <form method="post" action="{% url 'update_appointment' appt.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="Approved">
+                                <button type="submit" class="btn btn-free btn-sm">Approve</button>
+                            </form>
+                            <form method="post" action="{% url 'update_appointment' appt.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="Rejected">
+                                <button type="submit" class="btn btn-outline btn-sm" style="color: var(--danger-text); border-color: #fecaca;">Reject</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--muted);">No appointment requests yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Appointment - Inam Schedule{% endblock %}
+
+{% block extra_css %}
+.booking-wrap {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.booking-header {
+    margin-bottom: 20px;
+}
+
+.booking-header h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+}
+
+.booking-header p {
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.86rem;
+    margin-bottom: 6px;
+    color: var(--text);
+}
+
+input[type="date"],
+input[type="time"],
+textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.2s ease;
+}
+
+input:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.paid-box {
+    background: var(--busy-soft);
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+}
+
+.paid-box label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    cursor: pointer;
+    color: var(--busy-text);
+    font-size: 0.9rem;
+}
+
+.paid-box input[type="checkbox"] {
+    margin-top: 4px;
+    width: 16px;
+    height: 16px;
+    accent-color: #d97706;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 560px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="booking-wrap">
+    <div class="card">
+        <div class="booking-header">
+            <h1>Book an Appointment</h1>
+            <p>
+                Free timetable slots are booked at <strong>Rs. 0</strong>. Busy slots require a
+                <strong>Paid Priority Appointment (Rs. {{ busy_fee|floatformat:0 }})</strong>.
+            </p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" name="date" value="{{ prefill.date }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="start_time">Start Time</label>
+                    <input type="time" id="start_time" name="start_time" value="{{ prefill.start_time }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="end_time">End Time</label>
+                    <input type="time" id="end_time" name="end_time" value="{{ prefill.end_time }}" required>
+                </div>
+
+                <div class="form-group full">
+                    <label for="reason">Reason / Purpose</label>
+                    <textarea id="reason" name="reason" rows="3" placeholder="Briefly describe what the meeting is about..." required>{{ prefill.reason }}</textarea>
+                </div>
+            </div>
+
+            {% if needs_paid_confirmation or prefill.slot_type == 'paid' %}
+            <div class="paid-box">
+                <label>
+                    <input type="checkbox" name="confirm_paid" {% if needs_paid_confirmation or prefill.slot_type == 'paid' %}checked{% endif %}>
+                    <span>
+                        <strong>Confirm Paid Priority Appointment (Rs. {{ busy_fee|floatformat:0 }})</strong><br>
+                        I understand this is a busy time slot and agree to book it as a paid priority appointment.
+                    </span>
+                </label>
+            </div>
+            {% endif %}
+
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Confirm Booking</button>
+                <a href="{% url 'home' %}" class="btn btn-outline">Back to Timetable</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

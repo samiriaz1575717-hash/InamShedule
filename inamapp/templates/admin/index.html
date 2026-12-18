@@ -1,0 +1,42 @@
+{% extends "admin/index.html" %}
+{% load admin_stats %}
+
+{% block content %}
+{% get_admin_stats as stats %}
+<div class="admin-dashboard-hero">
+    <div class="hero-text">
+        <h2>Inam Schedule Control Center</h2>
+        <p>Manage daily Free &amp; Busy timetable slots, approve appointments, and track paid priority bookings.</p>
+    </div>
+    <div class="hero-actions">
+        <a href="/admin/inamapp/timetable/add/" class="dash-btn dash-btn-green">+ Add Timetable Slot</a>
+        <a href="/admin/inamapp/appointment/" class="dash-btn dash-btn-amber">View Appointments</a>
+        <a href="/" class="dash-btn dash-btn-light" target="_blank">Open Live Site ↗</a>
+    </div>
+</div>
+
+<div class="admin-kpi-grid">
+    <div class="kpi-card kpi-green">
+        <div class="kpi-label">Today's Free Slots</div>
+        <div class="kpi-value">{{ stats.today_free }}</div>
+        <div class="kpi-sub">Available for free booking</div>
+    </div>
+    <div class="kpi-card kpi-amber">
+        <div class="kpi-label">Today's Busy Slots</div>
+        <div class="kpi-value">{{ stats.today_busy }}</div>
+        <div class="kpi-sub">Paid priority eligible</div>
+    </div>
+    <div class="kpi-card kpi-blue">
+        <div class="kpi-label">Pending Requests</div>
+        <div class="kpi-value">{{ stats.pending_appointments }}</div>
+        <div class="kpi-sub">Out of {{ stats.total_appointments }} total</div>
+    </div>
+    <div class="kpi-card kpi-purple">
+        <div class="kpi-label">Paid Priority Revenue</div>
+        <div class="kpi-value">Rs. {{ stats.paid_revenue|floatformat:0 }}</div>
+        <div class="kpi-sub">From busy-slot bookings</div>
+    </div>
+</div>
+
+{{ block.super }}
+{% endblock %}

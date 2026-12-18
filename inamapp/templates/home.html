@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+
+{% block title %}Daily Timetable - Inam Schedule{% endblock %}
+
+{% block extra_css %}
+.hero {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0f766e 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-md);
+}
+
+.hero h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+}
+
+.hero p {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.95rem;
+    max-width: 600px;
+}
+
+.filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.date-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.date-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.date-input {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.section-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+th {
+    text-align: left;
+    padding: 12px 14px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover td {
+    background: #f8fafc;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+}
+
+.mt-28 {
+    margin-top: 28px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+}
+
+.stat-green { background: linear-gradient(135deg, #059669, #10b981); }
+.stat-amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
+.stat-indigo { background: linear-gradient(135deg, #4f46e5, #0ea5e9); }
+
+.stat-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.9;
+}
+
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-top: 4px;
+}
+
+.row-free td:first-child {
+    border-left: 4px solid #10b981;
+}
+
+.row-busy td:first-child {
+    border-left: 4px solid #f59e0b;
+}
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <h1>Inam's Daily Timetable</h1>
+        <p>
+            View today's schedule below. Book any <strong>Free</strong> slot at no cost, or request a
+            <strong>Paid Priority Appointment (Rs. {{ busy_fee|floatformat:0 }})</strong> during busy hours.
+        </p>
+    </div>
+    <a href="{% url 'book_appointment' %}" class="btn btn-free">+ Book Appointment</a>
+</section>
+
+<div class="stats-grid">
+    <div class="stat-card stat-green">
+        <div class="stat-label">Free Slots</div>
+        <div class="stat-value">{{ free_count }}</div>
+    </div>
+    <div class="stat-card stat-amber">
+        <div class="stat-label">Busy Slots (Paid Priority)</div>
+        <div class="stat-value">{{ busy_count }}</div>
+    </div>
+    <div class="stat-card stat-indigo">
+        <div class="stat-label">My Appointments</div>
+        <div class="stat-value">{{ my_count }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="filter-bar">
+        <div class="date-pills">
+            <a href="{% url 'home' %}?date={{ today|date:'Y-m-d' }}"
+               class="btn btn-sm {% if not show_all and selected_date == today %}btn-primary{% else %}btn-outline{% endif %}">
+                Today ({{ today|date:"M d" }})
+            </a>
+            <a href="{% url 'home' %}?date={{ tomorrow|date:'Y-m-d' }}"
+               class="btn btn-sm {% if not show_all and selected_date == tomorrow %}btn-primary{% else %}btn-outline{% endif %}">
+                Tomorrow ({{ tomorrow|date:"M d" }})
+            </a>
+            <a href="{% url 'home' %}?all=1"
+               class="btn btn-sm {% if show_all %}btn-primary{% else %}btn-outline{% endif %}">
+                All Upcoming
+            </a>
+        </div>
+
+        <form method="get" class="date-form">
+            <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="date-input">
+            <button type="submit" class="btn btn-outline btn-sm">Go</button>
+        </form>
+    </div>
+
+    <div class="section-title">
+        <span>
+            {% if show_all %}
+                Complete Timetable
+            {% else %}
+                Schedule for {{ selected_date|date:"l, F j, Y" }}
+            {% endif %}
+        </span>
+    </div>
+
+    {% if timetable %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Activity</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in timetable %}
+                <tr class="{% if item.status == 'Free' %}row-free{% else %}row-busy{% endif %}">
+                    <td><strong>{{ item.date|date:"M d, Y" }}</strong></td>
+                    <td>{{ item.start_time|time:"h:i A" }} - {{ item.end_time|time:"h:i A" }}</td>
+                    <td><strong>{{ item.activity }}</strong></td>
+                    <td>
+                        {% if item.status == 'Free' %}
+                            <span class="badge badge-free">Free</span>
+                        {% else %}
+                            <span class="badge badge-busy">Busy</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--muted);">{{ item.description|default:"—" }}</td>
+                    <td>
+                        {% if item.status == 'Free' %}
+                            <a href="{% url 'book_appointment' %}?date={{ item.date|date:'Y-m-d' }}&start={{ item.start_time|time:'H:i' }}&end={{ item.end_time|time:'H:i' }}&type=free"
+                               class="btn btn-free btn-sm">
+                                Book Free
+                            </a>
+                        {% else %}
+                            <a href="{% url 'book_appointment' %}?date={{ item.date|date:'Y-m-d' }}&start={{ item.start_time|time:'H:i' }}&end={{ item.end_time|time:'H:i' }}&type=paid"
+                               class="btn btn-paid btn-sm">
+                                Book Paid (Rs. {{ busy_fee|floatformat:0 }})
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No timetable entries found for this date.</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card mt-28">
+    <div class="section-title">
+        <span>My Appointments</span>
+    </div>
+
+    {% if my_appointments %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Type</th>
+                    <th>Fee</th>
+                    <th>Status</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in my_appointments %}
+                <tr>
+                    <td><strong>{{ appt.date|date:"M d, Y" }}</strong></td>
+                    <td>{{ appt.start_time|time:"h:i A" }} - {{ appt.end_time|time:"h:i A" }}</td>
+                    <td>
+                        {% if appt.is_paid %}
+                            <span class="badge badge-paid">Paid Priority</span>
+                        {% else %}
+                            <span class="badge badge-free">Free</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if appt.is_paid %}
+                            Rs. {{ appt.fee_amount|floatformat:0 }} ({{ appt.payment_status }})
+                        {% else %}
+                            Free
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if appt.status == 'Approved' %}
+                            <span class="badge badge-approved">Approved</span>
+                        {% elif appt.status == 'Rejected' %}
+                            <span class="badge badge-rejected">Rejected</span>
+                        {% else %}
+                            <span class="badge badge-pending">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--muted);">{{ appt.reason }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>You haven't booked any appointments yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
