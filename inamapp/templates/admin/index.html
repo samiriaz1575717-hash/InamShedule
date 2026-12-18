@@ -82,84 +82,36 @@
     <div class="panel-card">
         <div class="panel-header">
             <div>
-                <h3>Recent Appointment Requests</h3>
-                <p>Latest 6 client bookings</p>
-            </div>
-            <a href="/admin/inamapp/appointment/" class="panel-link">View All →</a>
-        </div>
-        <div class="table-responsive">
-            <table class="ops-table">
-                <thead>
-                    <tr>
-                        <th>Client</th>
-                        <th>Date &amp; Time</th>
-                        <th>Type</th>
-                        <th>Fee</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for appt in stats.recent_appointments %}
-                    <tr>
-                        <td>
-                            <a href="/admin/inamapp/appointment/{{ appt.id }}/change/" class="ops-link">
-                                <strong>{{ appt.user.username }}</strong>
-                            </a>
-                        </td>
-                        <td>{{ appt.date|date:"M d" }} • {{ appt.start_time|time:"g:i A" }}</td>
-                        <td>
-                            {% if appt.is_paid %}
-                                <span class="admin-badge admin-badge-paid">Paid</span>
-                            {% else %}
-                                <span class="admin-badge admin-badge-free">Free</span>
-                            {% endif %}
-                        </td>
-                        <td>Rs. {{ appt.fee_amount|floatformat:0 }}</td>
-                        <td>
-                            {% if appt.status == 'Approved' %}
-                                <span class="admin-badge admin-badge-free">Approved</span>
-                            {% elif appt.status == 'Rejected' %}
-                                <span class="admin-badge admin-badge-rejected">Rejected</span>
-                            {% else %}
-                                <span class="admin-badge admin-badge-pending">Pending</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="5" class="ops-empty">No appointments recorded yet.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <div class="panel-card">
-        <div class="panel-header">
-            <div>
                 <h3>Timetable Schedule (Today &amp; Upcoming)</h3>
-                <p>Structured view of upcoming Free &amp; Busy slots</p>
+                <p>Full-options schedule table with quick Edit &amp; Delete controls</p>
             </div>
-            <a href="/admin/inamapp/timetable/add/" class="panel-link">+ Add Slot</a>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <a href="/admin/inamapp/timetable/" class="panel-link">View All →</a>
+                <a href="/admin/inamapp/timetable/add/" class="dash-btn dash-btn-green">+ Add Slot</a>
+            </div>
         </div>
         <div class="table-responsive">
             <table class="ops-table">
                 <thead>
                     <tr>
+                        <th>#</th>
                         <th>Date</th>
                         <th>Activity</th>
-                        <th>Time Window</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
                         <th>Status</th>
-                        <th>Action</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for slot in stats.upcoming_slots %}
                     <tr>
-                        <td><strong>{{ slot.date|date:"D, M d" }}</strong></td>
-                        <td>{{ slot.activity }}</td>
-                        <td>{{ slot.start_time|time:"g:i A" }} – {{ slot.end_time|time:"g:i A" }}</td>
+                        <td><strong>{{ forloop.counter }}</strong></td>
+                        <td><strong>{{ slot.date|date:"D, M d, Y" }}</strong></td>
+                        <td><strong>{{ slot.activity }}</strong></td>
+                        <td>{{ slot.start_time|time:"g:i A" }}</td>
+                        <td>{{ slot.end_time|time:"g:i A" }}</td>
                         <td>
                             {% if slot.status == 'Free' %}
                                 <span class="admin-badge admin-badge-free">Free</span>
@@ -167,13 +119,17 @@
                                 <span class="admin-badge admin-badge-busy">Busy</span>
                             {% endif %}
                         </td>
+                        <td style="color:#64748b; max-width:220px;">{{ slot.description|default:"—"|truncatechars:45 }}</td>
                         <td>
-                            <a href="/admin/inamapp/timetable/{{ slot.id }}/change/" class="ops-link">Edit</a>
+                            <div class="ops-actions">
+                                <a href="/admin/inamapp/timetable/{{ slot.id }}/change/" class="ops-btn ops-btn-edit">Edit</a>
+                                <a href="/admin/inamapp/timetable/{{ slot.id }}/delete/" class="ops-btn ops-btn-del">Delete</a>
+                            </div>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="5" class="ops-empty">No upcoming timetable slots found.</td>
+                        <td colspan="8" class="ops-empty">No upcoming timetable slots found.</td>
                     </tr>
                     {% endfor %}
                 </tbody>

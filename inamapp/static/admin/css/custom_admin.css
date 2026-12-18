@@ -413,6 +413,43 @@ body {
     padding: 20px !important;
 }
 
+.ops-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.ops-btn {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+
+.ops-btn-edit {
+    background: #eef2ff;
+    color: #4f46e5 !important;
+    border: 1px solid #c7d2fe;
+}
+
+.ops-btn-edit:hover {
+    background: #4f46e5;
+    color: #ffffff !important;
+}
+
+.ops-btn-del {
+    background: #fef2f2;
+    color: #dc2626 !important;
+    border: 1px solid #fecaca;
+}
+
+.ops-btn-del:hover {
+    background: #dc2626;
+    color: #ffffff !important;
+}
+
 /* Badges */
 .admin-badge {
     display: inline-block;
