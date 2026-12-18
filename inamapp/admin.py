@@ -66,14 +66,14 @@ class CustomUserAdmin(BaseUserAdmin):
 
     def staff_badge(self, obj):
         if obj.is_staff:
-            return format_html('<span class="admin-badge admin-badge-paid">Staff</span>')
-        return format_html('<span class="admin-badge admin-badge-neutral">Client</span>')
+            return format_html('<span class="admin-badge {}">{}</span>', 'admin-badge-paid', 'Staff')
+        return format_html('<span class="admin-badge {}">{}</span>', 'admin-badge-neutral', 'Client')
     staff_badge.short_description = 'Role'
 
     def active_badge(self, obj):
         if obj.is_active:
-            return format_html('<span class="admin-badge admin-badge-free">Active</span>')
-        return format_html('<span class="admin-badge admin-badge-rejected">Inactive</span>')
+            return format_html('<span class="admin-badge {}">{}</span>', 'admin-badge-free', 'Active')
+        return format_html('<span class="admin-badge {}">{}</span>', 'admin-badge-rejected', 'Inactive')
     active_badge.short_description = 'Account'
 
     @admin.action(description="Activate selected users")
@@ -136,8 +136,8 @@ class TimetableAdmin(admin.ModelAdmin):
 
     def status_badge(self, obj):
         if obj.status == 'Free':
-            return format_html('<span class="admin-badge admin-badge-free">Free</span>')
-        return format_html('<span class="admin-badge admin-badge-busy">Busy</span>')
+            return format_html('<span class="admin-badge {}">{}</span>', 'admin-badge-free', 'Free')
+        return format_html('<span class="admin-badge {}">{}</span>', 'admin-badge-busy', 'Busy')
     status_badge.short_description = 'Status'
 
     @admin.action(description="Mark selected slots as Free")
@@ -230,14 +230,14 @@ class AppointmentAdmin(admin.ModelAdmin):
 
     def type_badge(self, obj):
         if obj.is_paid:
-            return format_html('<span class="admin-badge admin-badge-paid">Paid Priority</span>')
-        return format_html('<span class="admin-badge admin-badge-free">Free</span>')
+            return format_html('<span class="admin-badge {}">{}</span>', 'admin-badge-paid', 'Paid Priority')
+        return format_html('<span class="admin-badge {}">{}</span>', 'admin-badge-free', 'Free')
     type_badge.short_description = 'Type'
 
     def fee_display(self, obj):
         if obj.fee_amount and obj.fee_amount > 0:
             return format_html('<strong>Rs. {}</strong>', f"{obj.fee_amount:,.0f}")
-        return format_html('<span style="color:#94a3b8;">Rs. 0</span>')
+        return format_html('<span style="color:#94a3b8;">{}</span>', 'Rs. 0')
     fee_display.short_description = 'Fee'
     fee_display.admin_order_field = 'fee_amount'
 
