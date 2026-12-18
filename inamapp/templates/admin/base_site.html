@@ -5,13 +5,28 @@
 
 {% block extrastyle %}
 {{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}">
 {% endblock %}
 
 {% block branding %}
-<h1 id="site-name">
-    <a href="{% url 'admin:index' %}">✨ {{ site_header|default:_('Django administration') }}</a>
-</h1>
+<div class="inam-brand-bar">
+    <h1 id="site-name">
+        <a href="{% url 'admin:index' %}">
+            <span class="brand-logo-dot"></span>
+            {{ site_header|default:_('Inam Schedule Control Center') }}
+        </a>
+    </h1>
+    <nav class="inam-top-nav" aria-label="Quick Admin Navigation">
+        <a href="{% url 'admin:index' %}" class="top-nav-link">Dashboard</a>
+        <a href="/admin/inamapp/timetable/" class="top-nav-link">Timetable</a>
+        <a href="/admin/inamapp/appointment/" class="top-nav-link">Appointments</a>
+        <a href="/admin/auth/user/" class="top-nav-link">Users</a>
+        <a href="/" class="top-nav-link top-nav-live" target="_blank">Live Site ↗</a>
+    </nav>
+</div>
 {% endblock %}
 
 {% block nav-global %}{% endblock %}

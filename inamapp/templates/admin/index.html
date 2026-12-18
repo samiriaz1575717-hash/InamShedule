@@ -3,14 +3,17 @@
 
 {% block content %}
 {% get_admin_stats as stats %}
+
 <div class="admin-dashboard-hero">
     <div class="hero-text">
+        <span class="hero-eyebrow">Executive Operations • {{ stats.today|date:"l, M d, Y" }}</span>
         <h2>Inam Schedule Control Center</h2>
-        <p>Manage daily Free &amp; Busy timetable slots, approve appointments, and track paid priority bookings.</p>
+        <p>Monitor daily Free &amp; Busy timetable slots, approve or reject client requests, and track paid priority revenue in real time.</p>
     </div>
     <div class="hero-actions">
         <a href="/admin/inamapp/timetable/add/" class="dash-btn dash-btn-green">+ Add Timetable Slot</a>
-        <a href="/admin/inamapp/appointment/" class="dash-btn dash-btn-amber">View Appointments</a>
+        <a href="/admin/inamapp/appointment/add/" class="dash-btn dash-btn-indigo">+ New Appointment</a>
+        <a href="/admin/inamapp/appointment/?status__exact=Pending" class="dash-btn dash-btn-amber">Review Pending ({{ stats.pending_appointments }})</a>
         <a href="/" class="dash-btn dash-btn-light" target="_blank">Open Live Site ↗</a>
     </div>
 </div>
@@ -29,14 +32,253 @@
     <div class="kpi-card kpi-blue">
         <div class="kpi-label">Pending Requests</div>
         <div class="kpi-value">{{ stats.pending_appointments }}</div>
+        <div class="kpi-sub">Awaiting admin decision</div>
+    </div>
+    <div class="kpi-card kpi-teal">
+        <div class="kpi-label">Approved Bookings</div>
+        <div class="kpi-value">{{ stats.approved_appointments }}</div>
         <div class="kpi-sub">Out of {{ stats.total_appointments }} total</div>
     </div>
     <div class="kpi-card kpi-purple">
         <div class="kpi-label">Paid Priority Revenue</div>
         <div class="kpi-value">Rs. {{ stats.paid_revenue|floatformat:0 }}</div>
-        <div class="kpi-sub">From busy-slot bookings</div>
+        <div class="kpi-sub">From paid bookings</div>
+    </div>
+    <div class="kpi-card kpi-slate">
+        <div class="kpi-label">Registered Users</div>
+        <div class="kpi-value">{{ stats.total_users }}</div>
+        <div class="kpi-sub">Active client accounts</div>
     </div>
 </div>
 
-{{ block.super }}
+<div class="quick-filter-strip">
+    <span class="strip-label">Quick Filters:</span>
+    <a href="/admin/inamapp/appointment/?status__exact=Pending" class="filter-chip">Pending Approvals</a>
+    <a href="/admin/inamapp/appointment/?is_paid__exact=1" class="filter-chip">Paid Priority</a>
+    <a href="/admin/inamapp/appointment/?payment_status__exact=Pending+Payment" class="filter-chip">Pending Payments</a>
+    <a href="/admin/inamapp/timetable/?status__exact=Free" class="filter-chip">Free Slots</a>
+    <a href="/admin/inamapp/timetable/?status__exact=Busy" class="filter-chip">Busy Slots</a>
+    <a href="/admin/auth/user/" class="filter-chip">Manage Clients</a>
+</div>
+
+<div class="analytics-grid">
+    <div class="panel-card chart-card-wide">
+        <div class="panel-header">
+            <div>
+                <h3>7-Day Bookings &amp; Revenue Trend</h3>
+                <p>Daily appointment volume vs. paid priority revenue (Rs.)</p>
+            </div>
+        </div>
+        <div class="chart-wrap">
+            <canvas id="inamTrendChart"></canvas>
+        </div>
+    </div>
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Appointment Status</h3>
+                <p>Overall approval distribution</p>
+            </div>
+        </div>
+        <div class="chart-wrap chart-wrap-sm">
+            <canvas id="inamStatusChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="operations-grid">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Recent Appointment Requests</h3>
+                <p>Latest 6 client bookings</p>
+            </div>
+            <a href="/admin/inamapp/appointment/" class="panel-link">View All →</a>
+        </div>
+        <div class="table-responsive">
+            <table class="ops-table">
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Date &amp; Time</th>
+                        <th>Type</th>
+                        <th>Fee</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in stats.recent_appointments %}
+                    <tr>
+                        <td>
+                            <a href="/admin/inamapp/appointment/{{ appt.id }}/change/" class="ops-link">
+                                <strong>{{ appt.user.username }}</strong>
+                            </a>
+                        </td>
+                        <td>{{ appt.date|date:"M d" }} • {{ appt.start_time|time:"g:i A" }}</td>
+                        <td>
+                            {% if appt.is_paid %}
+                                <span class="admin-badge admin-badge-paid">Paid</span>
+                            {% else %}
+                                <span class="admin-badge admin-badge-free">Free</span>
+                            {% endif %}
+                        </td>
+                        <td>Rs. {{ appt.fee_amount|floatformat:0 }}</td>
+                        <td>
+                            {% if appt.status == 'Approved' %}
+                                <span class="admin-badge admin-badge-free">Approved</span>
+                            {% elif appt.status == 'Rejected' %}
+                                <span class="admin-badge admin-badge-rejected">Rejected</span>
+                            {% else %}
+                                <span class="admin-badge admin-badge-pending">Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="ops-empty">No appointments recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Today's Timetable</h3>
+                <p>Scheduled slots for {{ stats.today|date:"M d, Y" }}</p>
+            </div>
+            <a href="/admin/inamapp/timetable/add/" class="panel-link">+ Add Slot</a>
+        </div>
+        <div class="table-responsive">
+            <table class="ops-table">
+                <thead>
+                    <tr>
+                        <th>Activity</th>
+                        <th>Time Window</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for slot in stats.today_slots %}
+                    <tr>
+                        <td>
+                            <a href="/admin/inamapp/timetable/{{ slot.id }}/change/" class="ops-link">
+                                <strong>{{ slot.activity }}</strong>
+                            </a>
+                        </td>
+                        <td>{{ slot.start_time|time:"g:i A" }} – {{ slot.end_time|time:"g:i A" }}</td>
+                        <td>
+                            {% if slot.status == 'Free' %}
+                                <span class="admin-badge admin-badge-free">Free</span>
+                            {% else %}
+                                <span class="admin-badge admin-badge-busy">Busy</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="ops-empty">No timetable slots added for today.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="system-modules-wrapper">
+    <h3 class="modules-heading">System Modules &amp; Models</h3>
+    {{ block.super }}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+    if (typeof Chart === 'undefined') return;
+
+    const trendLabels = {{ stats.trend_labels_json|safe }};
+    const trendAppointments = {{ stats.trend_appointments_json|safe }};
+    const trendRevenue = {{ stats.trend_revenue_json|safe }};
+    const statusCounts = {{ stats.status_counts_json|safe }};
+
+    const trendCtx = document.getElementById('inamTrendChart');
+    if (trendCtx) {
+        new Chart(trendCtx, {
+            type: 'bar',
+            data: {
+                labels: trendLabels,
+                datasets: [
+                    {
+                        label: 'Appointments',
+                        data: trendAppointments,
+                        backgroundColor: 'rgba(79, 70, 229, 0.85)',
+                        borderRadius: 6,
+                        yAxisID: 'y',
+                    },
+                    {
+                        label: 'Revenue (Rs.)',
+                        data: trendRevenue,
+                        type: 'line',
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                        borderWidth: 3,
+                        tension: 0.35,
+                        fill: true,
+                        yAxisID: 'y1',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 },
+                        grid: { color: 'rgba(148, 163, 184, 0.15)' }
+                    },
+                    y1: {
+                        beginAtZero: true,
+                        position: 'right',
+                        grid: { drawOnChartArea: false }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    const statusCtx = document.getElementById('inamStatusChart');
+    if (statusCtx) {
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Approved', 'Pending', 'Rejected'],
+                datasets: [{
+                    data: statusCounts,
+                    backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                    borderWidth: 0,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '68%',
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+})();
+</script>
 {% endblock %}
