@@ -149,8 +149,8 @@
     <div class="panel-card">
         <div class="panel-header">
             <div>
-                <h3>Today's Timetable</h3>
-                <p>Scheduled slots for {{ stats.today|date:"M d, Y" }}</p>
+                <h3>Timetable Schedule (Today &amp; Upcoming)</h3>
+                <p>Structured view of upcoming Free &amp; Busy slots</p>
             </div>
             <a href="/admin/inamapp/timetable/add/" class="panel-link">+ Add Slot</a>
         </div>
@@ -158,19 +158,18 @@
             <table class="ops-table">
                 <thead>
                     <tr>
+                        <th>Date</th>
                         <th>Activity</th>
                         <th>Time Window</th>
                         <th>Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for slot in stats.today_slots %}
+                    {% for slot in stats.upcoming_slots %}
                     <tr>
-                        <td>
-                            <a href="/admin/inamapp/timetable/{{ slot.id }}/change/" class="ops-link">
-                                <strong>{{ slot.activity }}</strong>
-                            </a>
-                        </td>
+                        <td><strong>{{ slot.date|date:"D, M d" }}</strong></td>
+                        <td>{{ slot.activity }}</td>
                         <td>{{ slot.start_time|time:"g:i A" }} – {{ slot.end_time|time:"g:i A" }}</td>
                         <td>
                             {% if slot.status == 'Free' %}
@@ -179,10 +178,13 @@
                                 <span class="admin-badge admin-badge-busy">Busy</span>
                             {% endif %}
                         </td>
+                        <td>
+                            <a href="/admin/inamapp/timetable/{{ slot.id }}/change/" class="ops-link">Edit</a>
+                        </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="3" class="ops-empty">No timetable slots added for today.</td>
+                        <td colspan="5" class="ops-empty">No upcoming timetable slots found.</td>
                     </tr>
                     {% endfor %}
                 </tbody>

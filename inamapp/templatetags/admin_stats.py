@@ -13,6 +13,7 @@ register = template.Library()
 def get_admin_stats():
     today = timezone.localdate()
     today_slots = Timetable.objects.filter(date=today).order_by('start_time')
+    upcoming_slots = Timetable.objects.filter(date__gte=today).order_by('date', 'start_time')[:10]
 
     total_appointments = Appointment.objects.count()
     pending_appointments = Appointment.objects.filter(status='Pending').count()
@@ -46,6 +47,7 @@ def get_admin_stats():
         'today_free': today_slots.filter(status='Free').count(),
         'today_busy': today_slots.filter(status='Busy').count(),
         'today_slots': today_slots[:8],
+        'upcoming_slots': upcoming_slots,
         'total_appointments': total_appointments,
         'pending_appointments': pending_appointments,
         'approved_appointments': approved_appointments,
