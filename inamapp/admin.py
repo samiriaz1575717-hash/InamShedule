@@ -5,6 +5,7 @@ from django.contrib.auth.models import Group, User
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.db.models import Count
 from django.http import HttpResponse
+from django.utils import timezone
 from django.utils.html import format_html
 from .models import Timetable, Appointment
 from .forms import TimetableForm
@@ -87,6 +88,32 @@ class CustomUserAdmin(BaseUserAdmin):
         self.message_user(request, f"{updated} user(s) deactivated.", messages.WARNING)
 
 
+class TimetableDateFilter(admin.SimpleListFilter):
+    title = 'Schedule Window'
+    parameter_name = 'window'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('today', 'Today'),
+            ('tomorrow', 'Tomorrow'),
+            ('upcoming', 'Upcoming'),
+            ('past', 'Past'),
+        )
+
+    def queryset(self, request, queryset):
+        today = timezone.localdate()
+        tomorrow = today + timedelta(days=1)
+        if self.value() == 'today':
+            return queryset.filter(date=today)
+        if self.value() == 'tomorrow':
+            return queryset.filter(date=tomorrow)
+        if self.value() == 'upcoming':
+            return queryset.filter(date__gte=today)
+        if self.value() == 'past':
+            return queryset.filter(date__lt=today)
+        return queryset
+
+
 @admin.register(Timetable)
 class TimetableAdmin(admin.ModelAdmin):
     form = TimetableForm
@@ -98,7 +125,7 @@ class TimetableAdmin(admin.ModelAdmin):
         'duration_display',
         'status_badge',
     )
-    list_filter = ('status', 'date')
+    list_filter = (TimetableDateFilter, 'status', 'date')
     search_fields = ('activity', 'description')
     date_hierarchy = 'date'
     ordering = ('-date', 'start_time')

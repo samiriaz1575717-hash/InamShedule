@@ -170,10 +170,10 @@ body {
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
 }
 
-.dash-btn-green { background: #10b981; color: #fff !important; }
-.dash-btn-indigo { background: #4f46e5; color: #fff !important; }
-.dash-btn-amber { background: #f59e0b; color: #0f172a !important; }
-.dash-btn-light { background: rgba(255, 255, 255, 0.14); color: #fff !important; border: 1px solid rgba(255, 255, 255, 0.24); }
+.dash-btn-green { background: #10b981 !important; color: #ffffff !important; border: 1px solid #059669 !important; }
+.dash-btn-indigo { background: #6366f1 !important; color: #ffffff !important; border: 1px solid #4f46e5 !important; }
+.dash-btn-amber { background: #f59e0b !important; color: #0f172a !important; border: 1px solid #d97706 !important; }
+.dash-btn-light { background: rgba(255, 255, 255, 0.16) !important; color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.28) !important; }
 
 /* 6-Card KPI Grid */
 .admin-kpi-grid {
