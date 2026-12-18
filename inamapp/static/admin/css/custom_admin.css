@@ -107,6 +107,19 @@ body {
     padding: 24px 28px;
 }
 
+.dashboard #content,
+.dashboard #content-main {
+    width: 100% !important;
+    max-width: 100% !important;
+    float: none !important;
+    margin-right: 0 !important;
+    box-sizing: border-box;
+}
+
+.dashboard #content-related {
+    display: none !important;
+}
+
 /* Hero Banner */
 .admin-dashboard-hero {
     background: linear-gradient(135deg, #1e1b4b 0%, #312e81 48%, #0f172a 100%);
@@ -364,22 +377,22 @@ body {
 }
 
 .ops-table thead tr {
-    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #db2777 100%);
 }
 
 .ops-table th {
     text-align: left;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: #ffffff;
-    padding: 13px 14px;
+    padding: 15px 16px;
     border-bottom: none;
 }
 
 .ops-table td {
-    padding: 12px 14px;
+    padding: 14px 16px;
     border-bottom: 1px solid #e2e8f0;
     color: var(--inam-text);
     vertical-align: middle;
@@ -390,8 +403,19 @@ body {
 }
 
 .ops-table tbody tr:hover {
-    background: #eef2ff;
+    background: linear-gradient(90deg, #eef2ff 0%, #fdf2f8 100%);
     transition: background 0.15s ease;
+}
+
+.time-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 600;
+    font-size: 12.5px;
+    border: 1px solid #bfdbfe;
 }
 
 .ops-table tr:last-child td {

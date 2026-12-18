@@ -83,8 +83,8 @@
                         <td><strong>{{ forloop.counter }}</strong></td>
                         <td><strong>{{ slot.date|date:"D, M d, Y" }}</strong></td>
                         <td><strong>{{ slot.activity }}</strong></td>
-                        <td>{{ slot.start_time|time:"g:i A" }}</td>
-                        <td>{{ slot.end_time|time:"g:i A" }}</td>
+                        <td><span class="time-pill">{{ slot.start_time|time:"g:i A" }}</span></td>
+                        <td><span class="time-pill">{{ slot.end_time|time:"g:i A" }}</span></td>
                         <td>
                             {% if slot.status == 'Free' %}
                                 <span class="admin-badge admin-badge-free">Free</span>
