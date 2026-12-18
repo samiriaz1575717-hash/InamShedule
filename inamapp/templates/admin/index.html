@@ -51,33 +51,6 @@
     </div>
 </div>
 
-<div class="quick-filter-strip">
-    <span class="strip-label">Quick Filters:</span>
-    <a href="/admin/inamapp/appointment/?status__exact=Pending" class="filter-chip">Pending Approvals</a>
-    <a href="/admin/inamapp/appointment/?is_paid__exact=1" class="filter-chip">Paid Priority</a>
-    <a href="/admin/inamapp/appointment/?payment_status__exact=Pending+Payment" class="filter-chip">Pending Payments</a>
-    <a href="/admin/inamapp/timetable/?window=today" class="filter-chip">Today's Slots</a>
-    <a href="/admin/inamapp/timetable/?window=tomorrow" class="filter-chip">Tomorrow's Slots</a>
-    <a href="/admin/inamapp/timetable/?window=upcoming" class="filter-chip">Upcoming Slots</a>
-    <a href="/admin/inamapp/timetable/?status__exact=Free" class="filter-chip">Free Slots</a>
-    <a href="/admin/inamapp/timetable/?status__exact=Busy" class="filter-chip">Busy Slots</a>
-    <a href="/admin/auth/user/" class="filter-chip">Manage Clients</a>
-</div>
-
-<div class="analytics-grid analytics-grid-single">
-    <div class="panel-card chart-card-wide">
-        <div class="panel-header">
-            <div>
-                <h3>7-Day Bookings &amp; Revenue Trend</h3>
-                <p>Daily appointment volume vs. paid priority revenue (Rs.)</p>
-            </div>
-        </div>
-        <div class="chart-wrap">
-            <canvas id="inamTrendChart"></canvas>
-        </div>
-    </div>
-</div>
-
 <div class="operations-stack">
     <div class="panel-card">
         <div class="panel-header">
@@ -142,68 +115,4 @@
     <h3 class="modules-heading">System Modules &amp; Models</h3>
     {{ block.super }}
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script>
-(function() {
-    if (typeof Chart === 'undefined') return;
-
-    const trendLabels = {{ stats.trend_labels_json|safe }};
-    const trendAppointments = {{ stats.trend_appointments_json|safe }};
-    const trendRevenue = {{ stats.trend_revenue_json|safe }};
-
-    const trendCtx = document.getElementById('inamTrendChart');
-    if (trendCtx) {
-        new Chart(trendCtx, {
-            type: 'bar',
-            data: {
-                labels: trendLabels,
-                datasets: [
-                    {
-                        label: 'Appointments',
-                        data: trendAppointments,
-                        backgroundColor: 'rgba(79, 70, 229, 0.85)',
-                        borderRadius: 6,
-                        yAxisID: 'y',
-                    },
-                    {
-                        label: 'Revenue (Rs.)',
-                        data: trendRevenue,
-                        type: 'line',
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                        borderWidth: 3,
-                        tension: 0.35,
-                        fill: true,
-                        yAxisID: 'y1',
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: { mode: 'index', intersect: false },
-                plugins: {
-                    legend: { position: 'top' }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: { precision: 0 },
-                        grid: { color: 'rgba(148, 163, 184, 0.15)' }
-                    },
-                    y1: {
-                        beginAtZero: true,
-                        position: 'right',
-                        grid: { drawOnChartArea: false }
-                    },
-                    x: {
-                        grid: { display: false }
-                    }
-                }
-            }
-        });
-    }
-})();
-</script>
 {% endblock %}
