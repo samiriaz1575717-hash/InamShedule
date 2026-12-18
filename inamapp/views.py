@@ -125,14 +125,14 @@ def book_appointment(request):
             if overlapping:
                 error = "This time slot is already booked by another appointment."
             else:
-                free_slot = Timetable.objects.filter(
+                busy_slot = Timetable.objects.filter(
                     date=date_obj,
-                    status='Free',
-                    start_time__lte=start,
-                    end_time__gte=end
+                    status='Busy',
+                    start_time__lt=end,
+                    end_time__gt=start
                 ).exists()
 
-                if free_slot:
+                if not busy_slot:
                     Appointment.objects.create(
                         user=request.user,
                         date=date_obj,
