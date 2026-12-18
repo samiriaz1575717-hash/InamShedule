@@ -64,7 +64,7 @@
     <a href="/admin/auth/user/" class="filter-chip">Manage Clients</a>
 </div>
 
-<div class="analytics-grid">
+<div class="analytics-grid analytics-grid-single">
     <div class="panel-card chart-card-wide">
         <div class="panel-header">
             <div>
@@ -76,20 +76,9 @@
             <canvas id="inamTrendChart"></canvas>
         </div>
     </div>
-    <div class="panel-card">
-        <div class="panel-header">
-            <div>
-                <h3>Appointment Status</h3>
-                <p>Overall approval distribution</p>
-            </div>
-        </div>
-        <div class="chart-wrap chart-wrap-sm">
-            <canvas id="inamStatusChart"></canvas>
-        </div>
-    </div>
 </div>
 
-<div class="operations-grid">
+<div class="operations-stack">
     <div class="panel-card">
         <div class="panel-header">
             <div>
@@ -206,7 +195,6 @@
     const trendLabels = {{ stats.trend_labels_json|safe }};
     const trendAppointments = {{ stats.trend_appointments_json|safe }};
     const trendRevenue = {{ stats.trend_revenue_json|safe }};
-    const statusCounts = {{ stats.status_counts_json|safe }};
 
     const trendCtx = document.getElementById('inamTrendChart');
     if (trendCtx) {
@@ -256,30 +244,6 @@
                     x: {
                         grid: { display: false }
                     }
-                }
-            }
-        });
-    }
-
-    const statusCtx = document.getElementById('inamStatusChart');
-    if (statusCtx) {
-        new Chart(statusCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Approved', 'Pending', 'Rejected'],
-                datasets: [{
-                    data: statusCounts,
-                    backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
-                    borderWidth: 0,
-                    hoverOffset: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '68%',
-                plugins: {
-                    legend: { position: 'bottom' }
                 }
             }
         });
